@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🏆 ConnectoPlay
+#  ConnectoPlay
 
 **A production-grade, full-stack sports community platform**  
 Find players · Create matches · Book venues · Chat in real-time · Get AI-powered recommendations
@@ -16,22 +16,22 @@ Find players · Create matches · Book venues · Chat in real-time · Get AI-pow
 
 ---
 
-## ✨ Features
+##  Features
 
 | Category | Feature |
 |---|---|
-| 👤 **Players** | Location-based discovery with distance · Skill-level filtering · Player profiles |
-| ⚽ **Matches** | Create & join matches · Real-time scorecards · Optimistic locking |
-| 🏟️ **Venues** | Venue listings · Time-slot booking · Availability calendar |
-| 💳 **Payments** | Razorpay integration · Distributed Redis lock for concurrency · Idempotency keys |
-| 💬 **Chat** | Socket.IO real-time messaging · Direct & community chats · Typing indicators |
-| 🤖 **AI Engine** | Player matching · Match suggestions · Venue recommendations · Performance analytics |
-| 🗺️ **Maps** | Google Maps integration · Haversine distance · Bounding-box optimized queries |
-| 🎯 **Sponsors** | Sponsor profiles · Player discovery · Sponsorship request flow |
+|  **Players** | Location-based discovery with distance · Skill-level filtering · Player profiles |
+|  **Matches** | Create & join matches · Real-time scorecards · Optimistic locking |
+|  **Venues** | Venue listings · Time-slot booking · Availability calendar |
+|  **Payments** | Razorpay integration · Distributed Redis lock for concurrency · Idempotency keys |
+|  **Chat** | Socket.IO real-time messaging · Direct & community chats · Typing indicators |
+|  **AI Engine** | Player matching · Match suggestions · Venue recommendations · Performance analytics |
+|  **Maps** | Google Maps integration · Haversine distance · Bounding-box optimized queries |
+| **Sponsors** | Sponsor profiles · Player discovery · Sponsorship request flow |
 
 ---
 
-## 🏗️ Architecture
+##  Architecture
 
 ```
 ┌───────────────────────────────────────────────────────────────┐
@@ -67,7 +67,7 @@ Find players · Create matches · Book venues · Chat in real-time · Get AI-pow
 
 ---
 
-## 🚀 Quick Start
+##  Quick Start
 
 ### Prerequisites
 - [Docker](https://docs.docker.com/get-docker/) + Docker Compose
@@ -102,10 +102,10 @@ docker-compose up --build
 
 | Service | URL |
 |---|---|
-| 🌐 App (via Nginx) | http://localhost |
-| ⚛️ Frontend (direct) | http://localhost:5173 |
-| 🔌 API | http://localhost:4000/api |
-| ❤️ Health Check | http://localhost:4000/api/health |
+|  App (via Nginx) | http://localhost |
+|  Frontend (direct) | http://localhost:5173 |
+|  API | http://localhost:4000/api |
+| Health Check | http://localhost:4000/api/health |
 
 ### 3 · Local Development (no Docker)
 
@@ -129,19 +129,19 @@ npm run dev            # http://localhost:5173
 
 ---
 
-## 👤 Demo Accounts
+##  Demo Accounts
 
 | Role | Email | Password |
 |---|---|---|
-| 🎮 Player | player1@playconnect.com | password123 |
-| 🎮 Player | player2@playconnect.com | password123 |
-| 🎮 Player | player3@playconnect.com | password123 |
-| 🏟️ Venue Owner | venue@playconnect.com | password123 |
-| 🎯 Sponsor | sponsor@playconnect.com | password123 |
+|  Player | player1@playconnect.com | password123 |
+|  Player | player2@playconnect.com | password123 |
+|  Player | player3@playconnect.com | password123 |
+|  Venue Owner | venue@playconnect.com | password123 |
+|  Sponsor | sponsor@playconnect.com | password123 |
 
 ---
 
-## 💳 Payment Flow
+##  Payment Flow
 
 ```
 User selects slot
@@ -180,7 +180,7 @@ Booking → CONFIRMED · Lock Released
 
 ---
 
-## 🤖 AI Recommendation Engine
+##  AI Recommendation Engine
 
 ### Player Matching
 ```
@@ -213,7 +213,7 @@ Score = 0.40 × distance
 
 ---
 
-## 🗺️ Google Maps Features
+##  Google Maps Features
 
 - **Haversine formula** — precise km distance from lat/lng pairs
 - **Bounding-box pre-filter** — fast DB query before exact distance calc
@@ -223,7 +223,7 @@ Score = 0.40 × distance
 
 ---
 
-## 📁 Project Structure
+##  Project Structure
 
 ```
 connecto-play/
@@ -262,7 +262,7 @@ connecto-play/
 
 ---
 
-## 📖 API Documentation
+##  API Documentation
 
 Full API reference is in [`API_DOCS.md`](./API_DOCS.md), including:
 
@@ -276,7 +276,7 @@ Full API reference is in [`API_DOCS.md`](./API_DOCS.md), including:
 
 ---
 
-## 🧪 Manual Testing Checklist
+##  Manual Testing Checklist
 
 - [ ] `GET /api/health` — verify API is live
 - [ ] Register → Login → JWT flow
@@ -289,7 +289,7 @@ Full API reference is in [`API_DOCS.md`](./API_DOCS.md), including:
 
 ---
 
-## 🤝 Contributing
+##  Contributing
 
 1. Fork the repository
 2. Create a feature branch: `git checkout -b feature/your-feature`
@@ -299,12 +299,9 @@ Full API reference is in [`API_DOCS.md`](./API_DOCS.md), including:
 
 ---
 
-## 📄 License
-
-This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
 
 ---
 
 <div align="center">
-  Built with ❤️ by <a href="https://github.com/Aditya07129">Aditya</a>
+  Built   by <a href="https://github.com/Aditya07129">Aditya</a>
 </div>
