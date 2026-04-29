@@ -1,0 +1,364 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  PLAYER
+  SPONSOR
+  VENUE_OWNER
+}
+
+enum SkillLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  PRO
+}
+
+enum SportCategory {
+  TEAM
+  INDIVIDUAL
+  COMBAT
+}
+
+enum MatchStatus {
+  OPEN
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum TeamSide {
+  TEAM_A
+  TEAM_B
+  NONE
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  REFUNDED
+}
+
+enum ChatType {
+  SPORT_COMMUNITY
+  MATCH
+  DIRECT
+}
+
+enum SponsorshipStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum PaymentStatus {
+  CREATED
+  AUTHORIZED
+  CAPTURED
+  FAILED
+  REFUNDED
+}
+
+// ==================== USERS ====================
+
+model User {
+  id            String   @id @default(uuid())
+  email         String   @unique
+  passwordHash  String   @map("password_hash")
+  role          UserRole @default(PLAYER)
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  profile              Profile?
+  userSports           UserSport[]
+  createdMatches       Match[]              @relation("MatchCreator")
+  matchParticipations  MatchParticipant[]
+  bookings             Booking[]
+  messages             Message[]
+  venues               Venue[]
+  sponsor              Sponsor?
+  sponsorshipRequests  SponsorshipRequest[] @relation("PlayerRequests")
+  chatMembers          ChatMember[]
+  payments             Payment[]
+
+  @@map("users")
+}
+
+model Profile {
+  id          String   @id @default(uuid())
+  userId      String   @unique @map("user_id")
+  displayName String   @map("display_name") @db.VarChar(100)
+  avatarUrl   String?  @map("avatar_url")
+  bio         String?
+  latitude    Decimal? @db.Decimal(10, 8)
+  longitude   Decimal? @db.Decimal(11, 8)
+  city        String?  @db.VarChar(100)
+  isAvailable Boolean  @default(true) @map("is_available")
+  phone       String?  @db.VarChar(20)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("profiles")
+}
+
+// ==================== SPORTS ====================
+
+model Sport {
+  id       String        @id @default(uuid())
+  name     String        @unique @db.VarChar(50)
+  icon     String        @db.VarChar(50)
+  category SportCategory
+
+  userSports UserSport[]
+  venues     Venue[]
+  matches    Match[]
+  chats      Chat[]
+
+  @@map("sports")
+}
+
+model UserSport {
+  id         String     @id @default(uuid())
+  userId     String     @map("user_id")
+  sportId    String     @map("sport_id")
+  skillLevel SkillLevel @default(BEGINNER) @map("skill_level")
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sport Sport @relation(fields: [sportId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, sportId])
+  @@map("user_sports")
+}
+
+// ==================== VENUES ====================
+
+model Venue {
+  id           String   @id @default(uuid())
+  ownerId      String   @map("owner_id")
+  name         String   @db.VarChar(200)
+  sportId      String   @map("sport_id")
+  latitude     Decimal  @db.Decimal(10, 8)
+  longitude    Decimal  @db.Decimal(11, 8)
+  address      String
+  pricePerHour Decimal  @map("price_per_hour") @db.Decimal(10, 2)
+  description  String?
+  images       String[] @default([])
+  isActive     Boolean  @default(true) @map("is_active")
+  rating       Decimal  @default(0) @db.Decimal(3, 2)
+  totalBookings Int     @default(0) @map("total_bookings")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  owner  User         @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  sport  Sport        @relation(fields: [sportId], references: [id])
+  slots  VenueSlot[]
+  matches Match[]
+
+  @@map("venues")
+}
+
+model VenueSlot {
+  id        String   @id @default(uuid())
+  venueId   String   @map("venue_id")
+  date      DateTime @db.Date
+  startTime String   @map("start_time") @db.VarChar(5) // "09:00"
+  endTime   String   @map("end_time") @db.VarChar(5)   // "10:00"
+  isBooked  Boolean  @default(false) @map("is_booked")
+  version   Int      @default(0) // Optimistic locking
+  createdAt DateTime @default(now()) @map("created_at")
+
+  venue    Venue     @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  bookings Booking[]
+
+  @@unique([venueId, date, startTime])
+  @@map("venue_slots")
+}
+
+// ==================== BOOKINGS + PAYMENTS ====================
+
+model Booking {
+  id          String        @id @default(uuid())
+  userId      String        @map("user_id")
+  venueSlotId String        @map("venue_slot_id")
+  matchId     String?       @map("match_id")
+  status      BookingStatus @default(PENDING)
+  totalAmount Decimal       @map("total_amount") @db.Decimal(10, 2)
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+
+  user      User       @relation(fields: [userId], references: [id])
+  venueSlot VenueSlot  @relation(fields: [venueSlotId], references: [id])
+  match     Match?     @relation(fields: [matchId], references: [id])
+  payments  Payment[]
+
+  @@map("bookings")
+}
+
+model Payment {
+  id                 String        @id @default(uuid())
+  bookingId          String        @map("booking_id")
+  userId             String        @map("user_id")
+  razorpayOrderId    String?       @unique @map("razorpay_order_id")
+  razorpayPaymentId  String?       @unique @map("razorpay_payment_id")
+  razorpaySignature  String?       @map("razorpay_signature")
+  amount             Decimal       @db.Decimal(10, 2)
+  currency           String        @default("INR") @db.VarChar(3)
+  status             PaymentStatus @default(CREATED)
+  idempotencyKey     String        @unique @map("idempotency_key")
+  createdAt          DateTime      @default(now()) @map("created_at")
+  updatedAt          DateTime      @updatedAt @map("updated_at")
+
+  booking Booking @relation(fields: [bookingId], references: [id])
+  user    User    @relation(fields: [userId], references: [id])
+
+  @@map("payments")
+}
+
+// ==================== MATCHES ====================
+
+model Match {
+  id          String      @id @default(uuid())
+  creatorId   String      @map("creator_id")
+  sportId     String      @map("sport_id")
+  venueId     String?     @map("venue_id")
+  title       String      @db.VarChar(200)
+  description String?
+  latitude    Decimal     @db.Decimal(10, 8)
+  longitude   Decimal     @db.Decimal(11, 8)
+  scheduledAt DateTime    @map("scheduled_at")
+  maxPlayers  Int         @map("max_players")
+  status      MatchStatus @default(OPEN)
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @updatedAt @map("updated_at")
+
+  creator      User               @relation("MatchCreator", fields: [creatorId], references: [id])
+  sport        Sport              @relation(fields: [sportId], references: [id])
+  venue        Venue?             @relation(fields: [venueId], references: [id])
+  participants MatchParticipant[]
+  scorecards   Scorecard[]
+  bookings     Booking[]
+  chat         Chat?
+
+  @@map("matches")
+}
+
+model MatchParticipant {
+  id       String   @id @default(uuid())
+  matchId  String   @map("match_id")
+  userId   String   @map("user_id")
+  team     TeamSide @default(NONE)
+  joinedAt DateTime @default(now()) @map("joined_at")
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id])
+
+  @@unique([matchId, userId])
+  @@map("match_participants")
+}
+
+// ==================== SCORECARDS ====================
+
+model Scorecard {
+  id        String   @id @default(uuid())
+  matchId   String   @map("match_id")
+  sportType String   @map("sport_type") @db.VarChar(50)
+  scoreData Json     @map("score_data") @db.JsonB
+  version   Int      @default(0)
+  updatedBy String?  @map("updated_by")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([matchId])
+  @@map("scorecards")
+}
+
+// ==================== CHAT ====================
+
+model Chat {
+  id      String   @id @default(uuid())
+  type    ChatType
+  sportId String?  @map("sport_id")
+  matchId String?  @unique @map("match_id")
+  name    String   @db.VarChar(200)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  sport    Sport?       @relation(fields: [sportId], references: [id])
+  match    Match?       @relation(fields: [matchId], references: [id])
+  messages Message[]
+  members  ChatMember[]
+
+  @@map("chats")
+}
+
+model ChatMember {
+  id       String   @id @default(uuid())
+  chatId   String   @map("chat_id")
+  userId   String   @map("user_id")
+  joinedAt DateTime @default(now()) @map("joined_at")
+
+  chat Chat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([chatId, userId])
+  @@map("chat_members")
+}
+
+model Message {
+  id        String   @id @default(uuid())
+  chatId    String   @map("chat_id")
+  senderId  String   @map("sender_id")
+  content   String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  chat   Chat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  sender User @relation(fields: [senderId], references: [id])
+
+  @@index([chatId, createdAt])
+  @@map("messages")
+}
+
+// ==================== SPONSORS ====================
+
+model Sponsor {
+  id          String   @id @default(uuid())
+  userId      String   @unique @map("user_id")
+  companyName String   @map("company_name") @db.VarChar(200)
+  budget      Decimal  @db.Decimal(12, 2)
+  interests   String[] @default([])
+  description String?
+  logoUrl     String?  @map("logo_url")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user     User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  requests SponsorshipRequest[]
+
+  @@map("sponsors")
+}
+
+model SponsorshipRequest {
+  id        String            @id @default(uuid())
+  playerId  String            @map("player_id")
+  sponsorId String            @map("sponsor_id")
+  status    SponsorshipStatus @default(PENDING)
+  message   String?
+  createdAt DateTime          @default(now()) @map("created_at")
+  updatedAt DateTime          @updatedAt @map("updated_at")
+
+  player  User    @relation("PlayerRequests", fields: [playerId], references: [id])
+  sponsor Sponsor @relation(fields: [sponsorId], references: [id])
+
+  @@unique([playerId, sponsorId])
+  @@map("sponsorship_requests")
+}

@@ -1,0 +1,260 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary-50: oklch(0.97 0.02 250);
+  --color-primary-100: oklch(0.93 0.04 250);
+  --color-primary-200: oklch(0.86 0.08 250);
+  --color-primary-300: oklch(0.76 0.14 250);
+  --color-primary-400: oklch(0.66 0.19 250);
+  --color-primary-500: oklch(0.55 0.22 250);
+  --color-primary-600: oklch(0.47 0.22 250);
+  --color-primary-700: oklch(0.40 0.19 250);
+  --color-primary-800: oklch(0.34 0.15 250);
+  --color-primary-900: oklch(0.28 0.12 250);
+
+  --color-accent-400: oklch(0.78 0.18 160);
+  --color-accent-500: oklch(0.68 0.22 160);
+  --color-accent-600: oklch(0.58 0.20 160);
+
+  --color-surface-50: oklch(0.98 0.005 250);
+  --color-surface-100: oklch(0.95 0.01 250);
+  --color-surface-200: oklch(0.90 0.015 250);
+  --color-surface-700: oklch(0.30 0.02 250);
+  --color-surface-800: oklch(0.22 0.02 250);
+  --color-surface-900: oklch(0.15 0.015 250);
+  --color-surface-950: oklch(0.10 0.01 250);
+
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background: linear-gradient(135deg, var(--color-surface-950) 0%, oklch(0.13 0.025 270) 50%, var(--color-surface-950) 100%);
+    color: var(--color-surface-100);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--color-primary-500);
+    color: white;
+  }
+
+  /* Force dark autofill */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active,
+  select:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 30px oklch(0.12 0.01 250) inset !important;
+    -webkit-text-fill-color: oklch(0.95 0.01 250) !important;
+    caret-color: oklch(0.95 0.01 250) !important;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+
+  /* Dark select options */
+  option {
+    background: oklch(0.15 0.015 250);
+    color: oklch(0.95 0.01 250);
+  }
+}
+
+@layer components {
+  .glass-card {
+    background: oklch(0.18 0.015 250 / 0.6);
+    backdrop-filter: blur(20px);
+    border: 1px solid oklch(1 0 0 / 0.08);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px oklch(0 0 0 / 0.3), inset 0 0 0 1px oklch(1 0 0 / 0.03);
+  }
+
+  .glass-card-hover {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .glass-card-hover:hover {
+    transform: translateY(-2px);
+    border-color: oklch(1 0 0 / 0.15);
+    box-shadow: 0 12px 40px oklch(0 0 0 / 0.4), 0 0 20px oklch(0.55 0.22 250 / 0.1);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--color-primary-500), var(--color-primary-600));
+    color: white;
+    padding: 10px 24px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    transition: all 0.2s ease;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-primary:hover {
+    background: linear-gradient(135deg, var(--color-primary-400), var(--color-primary-500));
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px oklch(0.55 0.22 250 / 0.3);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-secondary {
+    background: oklch(1 0 0 / 0.08);
+    color: var(--color-surface-100);
+    padding: 10px 24px;
+    border-radius: 12px;
+    font-weight: 500;
+    font-size: 0.875rem;
+    transition: all 0.2s ease;
+    border: 1px solid oklch(1 0 0 / 0.1);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-secondary:hover {
+    background: oklch(1 0 0 / 0.15);
+    border-color: oklch(1 0 0 / 0.2);
+  }
+
+  .btn-accent {
+    background: linear-gradient(135deg, var(--color-accent-500), var(--color-accent-600));
+    color: white;
+    padding: 10px 24px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    transition: all 0.2s ease;
+    border: none;
+    cursor: pointer;
+  }
+
+  .btn-accent:hover {
+    background: linear-gradient(135deg, var(--color-accent-400), var(--color-accent-500));
+    transform: translateY(-1px);
+  }
+
+  .input-field {
+    width: 100%;
+    background: oklch(0.12 0.01 250 / 0.8);
+    border: 1px solid oklch(1 0 0 / 0.1);
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: var(--color-surface-100);
+    font-size: 0.875rem;
+    transition: all 0.2s ease;
+    outline: none;
+  }
+
+  .input-field:focus {
+    border-color: var(--color-primary-500);
+    box-shadow: 0 0 0 3px oklch(0.55 0.22 250 / 0.15);
+  }
+
+  .input-field::placeholder {
+    color: oklch(1 0 0 / 0.3);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .badge-primary {
+    background: oklch(0.55 0.22 250 / 0.15);
+    color: var(--color-primary-300);
+  }
+
+  .badge-success {
+    background: oklch(0.68 0.22 160 / 0.15);
+    color: var(--color-accent-400);
+  }
+
+  .badge-warning {
+    background: oklch(0.75 0.15 80 / 0.15);
+    color: oklch(0.80 0.15 80);
+  }
+
+  .badge-danger {
+    background: oklch(0.60 0.20 25 / 0.15);
+    color: oklch(0.75 0.17 25);
+  }
+
+  .sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: oklch(1 0 0 / 0.5);
+    transition: all 0.2s ease;
+    text-decoration: none;
+  }
+
+  .sidebar-link:hover {
+    color: var(--color-surface-100);
+    background: oklch(1 0 0 / 0.06);
+  }
+
+  .sidebar-link.active {
+    color: var(--color-primary-300);
+    background: oklch(0.55 0.22 250 / 0.1);
+    font-weight: 600;
+  }
+
+  .stat-card {
+    background: linear-gradient(135deg, oklch(0.18 0.02 250 / 0.8), oklch(0.15 0.015 250 / 0.6));
+    backdrop-filter: blur(12px);
+    border: 1px solid oklch(1 0 0 / 0.06);
+    border-radius: 16px;
+    padding: 24px;
+  }
+
+  .shimmer {
+    background: linear-gradient(90deg, transparent 25%, oklch(1 0 0 / 0.05) 50%, transparent 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  .pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-accent-500);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.5); }
+  }
+}
